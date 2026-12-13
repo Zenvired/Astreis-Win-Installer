@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
+        <UseWPF>true</UseWPF>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AssemblyName>Astreis-Setup</AssemblyName>
+        <ApplicationIcon>Assets\Astreis.ico</ApplicationIcon>
+        <Version>0.1.0-beta.1</Version>
+        <Product>Astreis Setup</Product>
+        <Company>Zenvired</Company>
+    </PropertyGroup>
+    <ItemGroup>
+        <Resource Include="Assets/Astreis.ico;Assets/Nunito.ttf;Assets/SolarPearl.png" />
+        <EmbeddedResource Include="Assets/Nunito-OFL.txt" LogicalName="Astreis.Setup.Nunito-OFL.txt" />
+        <EmbeddedResource Include="$(SetupPayload)" LogicalName="Astreis.Setup.Payload.exe" Condition="'$(SetupPayload)' != ''" />
+        <EmbeddedResource Include="$(SetupPayloadHash)" LogicalName="Astreis.Setup.Payload.sha256" Condition="'$(SetupPayloadHash)' != ''" />
+    </ItemGroup>
+</Project>
