@@ -7,8 +7,9 @@
         <Nullable>enable</Nullable>
         <AssemblyName>Astreis-Setup</AssemblyName>
         <ApplicationIcon>Assets\Astreis.ico</ApplicationIcon>
-        <Version>0.1.0-beta.1</Version>
+        <Version>0.1.0-beta.2</Version>
         <Product>Astreis Setup</Product>
+        <Description>Astreis Setup</Description>
         <Company>Zenvired</Company>
     </PropertyGroup>
     <ItemGroup>

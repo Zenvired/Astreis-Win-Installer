@@ -18,7 +18,7 @@ internal static class InstallPayload {
 
     internal static async Task<int> RunAsync(bool desktopShortcut, IProgress<string> status) {
         string temporary = Directory.CreateTempSubdirectory("Astreis-Setup-").FullName;
-        string path = Path.Combine(temporary, "Astreis.Install.exe");
+        string path = Path.Combine(temporary, "Astreis Setup.exe");
         try {
             using (var payload = Open(ExecutableResource))
             await using (var destination = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 131072, useAsync: true))

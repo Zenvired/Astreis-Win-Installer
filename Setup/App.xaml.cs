@@ -20,7 +20,7 @@ public partial class App : Application {
 
         var window = new MainWindow();
         if (args.Args is ["--render-preview", var path]) {
-            WritePreview(window.PreviewRoot, path);
+            WritePreview(window.PreviewRoot, new Size(window.Width, window.Height), path);
             Shutdown(0);
             return;
         }
@@ -28,8 +28,7 @@ public partial class App : Application {
         window.Show();
     }
 
-    private static void WritePreview(FrameworkElement root, string path) {
-        var size = new Size(880, 552);
+    private static void WritePreview(FrameworkElement root, Size size, string path) {
         root.Measure(size);
         root.Arrange(new Rect(size));
         root.UpdateLayout();

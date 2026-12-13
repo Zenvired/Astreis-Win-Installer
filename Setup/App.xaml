@@ -5,13 +5,21 @@
         <FontFamily x:Key="Nunito">pack://application:,,,/Assets/#Nunito</FontFamily>
         <SolidColorBrush x:Key="Ink" Color="#211A15" />
         <SolidColorBrush x:Key="MutedInk" Color="#665B51" />
-        <SolidColorBrush x:Key="Pearl" Color="#FFF9F1" />
-        <SolidColorBrush x:Key="Surface" Color="#FBF2E7" />
-        <SolidColorBrush x:Key="Rule" Color="#E2D4C4" />
-        <SolidColorBrush x:Key="Gold" Color="#AB680B" />
-        <SolidColorBrush x:Key="GoldHover" Color="#965805" />
+        <SolidColorBrush x:Key="Pearl" Color="#F3ECE6" />
+        <SolidColorBrush x:Key="Glass" Color="#ACFFFCF8" />
+        <SolidColorBrush x:Key="FooterGlass" Color="#DAFBF6F1" />
+        <SolidColorBrush x:Key="Rule" Color="#60A59281" />
+        <SolidColorBrush x:Key="Gold" Color="#A26509" />
+        <SolidColorBrush x:Key="GoldHover" Color="#935905" />
         <SolidColorBrush x:Key="GoldPressed" Color="#7E4704" />
         <SolidColorBrush x:Key="GoldWash" Color="#F5E5CE" />
+
+        <Style x:Key="GlassPanel" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Glass}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="15" />
+        </Style>
 
         <Style TargetType="TextBlock">
             <Setter Property="FontFamily" Value="{StaticResource Nunito}" />
@@ -26,7 +34,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="CheckBox">
-                        <Grid Background="Transparent">
+                        <Grid Background="Transparent" Margin="{TemplateBinding Padding}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="27" />
                                 <ColumnDefinition Width="*" />
@@ -68,7 +76,7 @@
             <Setter Property="FontSize" Value="15" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Foreground" Value="{StaticResource Ink}" />
-            <Setter Property="Background" Value="{StaticResource Pearl}" />
+            <Setter Property="Background" Value="{StaticResource Glass}" />
             <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="Padding" Value="18,10" />

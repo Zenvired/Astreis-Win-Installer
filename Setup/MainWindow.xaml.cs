@@ -4,12 +4,14 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace Astreis.Setup;
 
 public partial class MainWindow : Window {
     private static readonly string InstallDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Astreis");
-    private static readonly string AppExecutable = Path.Combine(InstallDirectory, "Astreis.UI.exe");
+    private static readonly string AppExecutable = Path.Combine(InstallDirectory, "Astreis.exe");
+    private static readonly string LegacyExecutable = Path.Combine(InstallDirectory, "Astreis.UI.exe");
     private bool _installing;
     private bool _completed;
 
@@ -18,7 +20,7 @@ public partial class MainWindow : Window {
         InstallPathLabel.Text = InstallDirectory;
         string? version = typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0];
         VersionLabel.Text = (version ?? "Astreis").Replace("-beta.", " Beta ", StringComparison.Ordinal) + " · Windows x64";
-        if (File.Exists(AppExecutable)) {
+        if (File.Exists(AppExecutable) || File.Exists(LegacyExecutable)) {
             Headline.Text = "Update Astreis";
             InstallButton.Content = "_Update Astreis";
         }
@@ -37,12 +39,38 @@ public partial class MainWindow : Window {
         Height = Math.Min(Height, Math.Max(MinHeight, workArea.Height - 20));
     }
 
+    protected override void OnContentRendered(EventArgs args) {
+        base.OnContentRendered(args);
+        if (!SystemParameters.ClientAreaAnimation)
+            return;
+
+        SolarScale.BeginAnimation(ScaleTransform.ScaleXProperty, SolarMotion(1.045, 9));
+        SolarScale.BeginAnimation(ScaleTransform.ScaleYProperty, SolarMotion(1.045, 9));
+        CoronaRotation.BeginAnimation(RotateTransform.AngleProperty, SolarMotion(18, 11));
+        Corona.BeginAnimation(OpacityProperty, SolarMotion(0.73, 4));
+    }
+
+    private static DoubleAnimation SolarMotion(double to, double seconds) {
+        var motion = new DoubleAnimation {
+            To = to,
+            Duration = TimeSpan.FromSeconds(seconds),
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        Timeline.SetDesiredFrameRate(motion, 30);
+        return motion;
+    }
+
     private async void Install_Click(object sender, RoutedEventArgs args) {
         if (_installing)
             return;
         if (_completed) {
             try {
-                using var app = Process.Start(new ProcessStartInfo(AppExecutable) { UseShellExecute = true });
+                using var app = Process.Start(new ProcessStartInfo(AppExecutable) {
+                    UseShellExecute = true,
+                    WorkingDirectory = InstallDirectory
+                });
                 Close();
             } catch (Win32Exception error) {
                 SetStatus(error.NativeErrorCode == 1223 ? "Launch canceled." : $"Windows could not open Astreis. {error.Message}", error: true);
@@ -50,7 +78,7 @@ public partial class MainWindow : Window {
             return;
         }
 
-        var running = Process.GetProcessesByName("Astreis.UI");
+        var running = Process.GetProcessesByName("Astreis").Concat(Process.GetProcessesByName("Astreis.UI")).ToArray();
         if (running.Length > 0) {
             foreach (var process in running)
                 process.Dispose();
@@ -77,6 +105,7 @@ public partial class MainWindow : Window {
             InstallButton.Content = "_Open Astreis";
             CancelButton.Content = "Close";
             DesktopShortcut.Visibility = Visibility.Collapsed;
+            ShortcutDivider.Visibility = Visibility.Collapsed;
             SetStatus("You can also open Astreis from the Start menu.");
         } catch (Win32Exception error) when (error.NativeErrorCode == 1223) {
             SetStatus("Installation canceled. You can try again.");
