@@ -8,6 +8,8 @@
         <SolidColorBrush x:Key="Pearl" Color="#F3ECE6" />
         <SolidColorBrush x:Key="Glass" Color="#ACFFFCF8" />
         <SolidColorBrush x:Key="FooterGlass" Color="#DAFBF6F1" />
+        <SolidColorBrush x:Key="GlassBacking" Color="#41FFFBF5" />
+        <SolidColorBrush x:Key="GlassBackingEdge" Color="#B6FFFFFF" />
         <SolidColorBrush x:Key="Rule" Color="#60A59281" />
         <SolidColorBrush x:Key="Gold" Color="#A26509" />
         <SolidColorBrush x:Key="GoldHover" Color="#935905" />
@@ -19,6 +21,14 @@
             <Setter Property="BorderBrush" Value="{StaticResource Rule}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="15" />
+        </Style>
+
+        <Style x:Key="GlassPanelBacking" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource GlassBacking}" />
+            <Setter Property="BorderBrush" Value="{StaticResource GlassBackingEdge}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="21" />
+            <Setter Property="IsHitTestVisible" Value="False" />
         </Style>
 
         <Style TargetType="TextBlock">

@@ -1,5 +1,5 @@
 #ifndef AppVersion
-  #define AppVersion "0.1.0-beta.2"
+  #define AppVersion "0.1.0-beta.3"
 #endif
 #define AstreisAppId "{{4D709700-3164-4E7F-9FEC-EA305A131FE6}"
 #ifndef AppPublishDir
@@ -17,7 +17,7 @@ VersionInfoProductName=Astreis
 AppPublisherURL=https://github.com/Zenvired/Astreis-Win-Installer
 AppUpdatesURL=https://github.com/Zenvired/Astreis-Win-Installer/releases
 DefaultDirName={autopf}\Astreis
-UsePreviousAppDir=no
+UsePreviousAppDir=yes
 DefaultGroupName=Astreis
 DisableDirPage=yes
 DisableProgramGroupPage=yes

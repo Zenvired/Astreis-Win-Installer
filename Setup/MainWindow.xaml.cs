@@ -5,24 +5,29 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Microsoft.Win32;
 
 namespace Astreis.Setup;
 
 public partial class MainWindow : Window {
-    private static readonly string InstallDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Astreis");
+    private const string UninstallKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{4D709700-3164-4E7F-9FEC-EA305A131FE6}_is1";
+    private static readonly string InstallDirectory = FindInstallDirectory();
     private static readonly string AppExecutable = Path.Combine(InstallDirectory, "Astreis.exe");
     private static readonly string LegacyExecutable = Path.Combine(InstallDirectory, "Astreis.UI.exe");
+    private static readonly string? PackageVersion = typeof(MainWindow).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0];
     private bool _installing;
     private bool _completed;
 
     public MainWindow() {
         InitializeComponent();
         InstallPathLabel.Text = InstallDirectory;
-        string? version = typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0];
-        VersionLabel.Text = (version ?? "Astreis").Replace("-beta.", " Beta ", StringComparison.Ordinal) + " · Windows x64";
+        VersionLabel.Text = (PackageVersion ?? "Astreis").Replace("-beta.", " Beta ", StringComparison.Ordinal) + " · Windows x64";
         if (File.Exists(AppExecutable) || File.Exists(LegacyExecutable)) {
             Headline.Text = "Update Astreis";
             InstallButton.Content = "_Update Astreis";
+            DesktopShortcut.IsChecked = File.Exists(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "Astreis.lnk"));
         }
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) {
             InstallButton.IsEnabled = false;
@@ -41,17 +46,26 @@ public partial class MainWindow : Window {
 
     protected override void OnContentRendered(EventArgs args) {
         base.OnContentRendered(args);
+        StartSolarMotion();
+    }
+
+    internal void StartSolarMotion() {
         if (!SystemParameters.ClientAreaAnimation)
             return;
 
-        SolarScale.BeginAnimation(ScaleTransform.ScaleXProperty, SolarMotion(1.045, 9));
-        SolarScale.BeginAnimation(ScaleTransform.ScaleYProperty, SolarMotion(1.045, 9));
-        CoronaRotation.BeginAnimation(RotateTransform.AngleProperty, SolarMotion(18, 11));
-        Corona.BeginAnimation(OpacityProperty, SolarMotion(0.73, 4));
+        Prominences.Opacity = 0.85;
+        AnimateFlame(UpperFlame, new Point(1241, 62), new Point(1458, 156), 1.85);
+        AnimateFlame(LeftFlame, new Point(753, 363), new Point(763, 222), 1.35);
+        AnimateFlame(LowerFlame, new Point(1498, 453), new Point(1406, 661), 2.15);
     }
 
-    private static DoubleAnimation SolarMotion(double to, double seconds) {
-        var motion = new DoubleAnimation {
+    private static void AnimateFlame(BezierSegment flame, Point first, Point second, double seconds) {
+        flame.BeginAnimation(BezierSegment.Point1Property, FlameMotion(first, seconds));
+        flame.BeginAnimation(BezierSegment.Point2Property, FlameMotion(second, seconds * 1.32));
+    }
+
+    private static PointAnimation FlameMotion(Point to, double seconds) {
+        var motion = new PointAnimation {
             To = to,
             Duration = TimeSpan.FromSeconds(seconds),
             AutoReverse = true,
@@ -60,6 +74,14 @@ public partial class MainWindow : Window {
         };
         Timeline.SetDesiredFrameRate(motion, 30);
         return motion;
+    }
+
+    private static string FindInstallDirectory() {
+        using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+        using var installation = machine.OpenSubKey(UninstallKey);
+        return installation?.GetValue("InstallLocation") is string path && Path.IsPathFullyQualified(path)
+            ? path
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Astreis");
     }
 
     private async void Install_Click(object sender, RoutedEventArgs args) {
@@ -95,8 +117,9 @@ public partial class MainWindow : Window {
                 SetStatus($"Setup stopped with Windows installer code {exitCode}. You can try again.", error: true);
                 return;
             }
-            if (!File.Exists(AppExecutable)) {
-                SetStatus("Windows finished setup, but the installed app could not be found.", error: true);
+            if (!File.Exists(AppExecutable) || !File.Exists(Path.Combine(InstallDirectory, "Astreis.pri")) ||
+                FileVersionInfo.GetVersionInfo(AppExecutable).ProductVersion?.Split('+')[0] != PackageVersion) {
+                SetStatus("Setup could not verify that the new version was installed.", error: true);
                 return;
             }
 

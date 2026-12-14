@@ -13,21 +13,47 @@
             CornerRadius="16">
         <Grid ClipToBounds="True">
             <Grid IsHitTestVisible="False">
-                <Viewbox Margin="60,0,-32,-4" Stretch="UniformToFill" RenderTransformOrigin="0.78,0.46">
-                    <Viewbox.RenderTransform>
-                        <ScaleTransform x:Name="SolarScale" />
-                    </Viewbox.RenderTransform>
+                <Viewbox Margin="0,0,-30,-4" Stretch="UniformToFill">
                     <Canvas Width="1672" Height="941">
                         <Image Width="1672" Height="941" Source="Assets/SolarPearl.png" />
-                        <Canvas x:Name="Corona" Width="600" Height="600" Canvas.Left="806" Canvas.Top="132" Opacity="0.38">
-                            <Canvas.RenderTransform>
-                                <RotateTransform x:Name="CoronaRotation" CenterX="300" CenterY="300" />
-                            </Canvas.RenderTransform>
-                            <Path Data="M89,156 C117,101 176,66 218,52 M549,367 C532,430 478,493 429,521 M160,522 C136,508 115,486 94,459"
-                                  Stroke="#FFFFDE94" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round">
-                                <Path.Effect>
-                                    <BlurEffect Radius="10" />
-                                </Path.Effect>
+                        <Canvas x:Name="Prominences" Opacity="0">
+                            <Canvas.Resources>
+                                <Style TargetType="Path">
+                                    <Setter Property="StrokeThickness" Value="4" />
+                                    <Setter Property="StrokeStartLineCap" Value="Round" />
+                                    <Setter Property="StrokeEndLineCap" Value="Round" />
+                                    <Setter Property="Stroke">
+                                        <Setter.Value>
+                                            <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+                                                <GradientStop Color="#90FFAF37" Offset="0" />
+                                                <GradientStop Color="#FFFFC36A" Offset="0.5" />
+                                                <GradientStop Color="#FFFDF2CD" Offset="0.74" />
+                                                <GradientStop Color="#8CFFAC39" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Canvas.Resources>
+                            <Path>
+                                <Path.Data>
+                                    <PathGeometry><PathFigure StartPoint="1201,205">
+                                        <BezierSegment x:Name="UpperFlame" Point1="1283,93" Point2="1422,135" Point3="1327,301" />
+                                    </PathFigure></PathGeometry>
+                                </Path.Data>
+                            </Path>
+                            <Path>
+                                <Path.Data>
+                                    <PathGeometry><PathFigure StartPoint="860,421">
+                                        <BezierSegment x:Name="LeftFlame" Point1="768,394" Point2="794,249" Point3="906,275" />
+                                    </PathFigure></PathGeometry>
+                                </Path.Data>
+                            </Path>
+                            <Path>
+                                <Path.Data>
+                                    <PathGeometry><PathFigure StartPoint="1351,473">
+                                        <BezierSegment x:Name="LowerFlame" Point1="1466,495" Point2="1392,628" Point3="1294,592" />
+                                    </PathFigure></PathGeometry>
+                                </Path.Data>
                             </Path>
                         </Canvas>
                     </Canvas>
@@ -35,10 +61,10 @@
                 <Rectangle>
                     <Rectangle.Fill>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                            <GradientStop Color="#FFF3ECE6" Offset="0" />
-                            <GradientStop Color="#FAF3ECE6" Offset="0.24" />
-                            <GradientStop Color="#C9F3ECE6" Offset="0.43" />
-                            <GradientStop Color="#00F3ECE6" Offset="0.71" />
+                            <GradientStop Color="#EAF3ECE6" Offset="0" />
+                            <GradientStop Color="#B8F3ECE6" Offset="0.24" />
+                            <GradientStop Color="#58F3ECE6" Offset="0.46" />
+                            <GradientStop Color="#00F3ECE6" Offset="0.65" />
                         </LinearGradientBrush>
                     </Rectangle.Fill>
                 </Rectangle>
@@ -74,34 +100,38 @@
                         <TextBlock x:Name="Headline" Text="Install Astreis" FontSize="41" FontWeight="ExtraBold" />
                         <TextBlock Text="Hardware monitoring and diagnostics for Windows 11." FontSize="16"
                                    TextWrapping="Wrap" Foreground="{StaticResource MutedInk}" LineHeight="23" Margin="1,3,3,22" />
-                        <Border Style="{StaticResource GlassPanel}" Padding="15,10">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="9" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="34" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Path Width="21" Height="17" Stretch="Uniform" Stroke="{StaticResource Gold}" StrokeThickness="1.5"
-                                      StrokeLineJoin="Round" Data="M1,4 H9 L11,6 H21 V18 H1 Z M1,8 H21"
-                                      HorizontalAlignment="Left" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Install location" FontSize="14" FontWeight="Bold" />
-                                    <TextBlock x:Name="InstallPathLabel" FontSize="13" Foreground="{StaticResource MutedInk}"
-                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                                </StackPanel>
-                                <Border x:Name="ShortcutDivider" Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{StaticResource Rule}"
-                                        VerticalAlignment="Center" BorderThickness="0,0,0,1" />
-                                <CheckBox x:Name="DesktopShortcut" Grid.Row="2" Grid.ColumnSpan="2"
-                                          Style="{StaticResource SetupCheckBox}" Content="Create a desktop shortcut" Padding="0,4" />
-                            </Grid>
-                        </Border>
+                        <Grid>
+                            <Border Style="{StaticResource GlassPanelBacking}" Margin="-6" />
+                            <Border Style="{StaticResource GlassPanel}" Padding="15,10">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="9" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="34" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Path Width="21" Height="17" Stretch="Uniform" Stroke="{StaticResource Gold}" StrokeThickness="1.5"
+                                          StrokeLineJoin="Round" Data="M1,4 H9 L11,6 H21 V18 H1 Z M1,8 H21"
+                                          HorizontalAlignment="Left" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="Install location" FontSize="14" FontWeight="Bold" />
+                                        <TextBlock x:Name="InstallPathLabel" FontSize="13" Foreground="{StaticResource MutedInk}"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                                    </StackPanel>
+                                    <Border x:Name="ShortcutDivider" Grid.Row="1" Grid.ColumnSpan="2" BorderBrush="{StaticResource Rule}"
+                                            VerticalAlignment="Center" BorderThickness="0,0,0,1" />
+                                    <CheckBox x:Name="DesktopShortcut" Grid.Row="2" Grid.ColumnSpan="2"
+                                              Style="{StaticResource SetupCheckBox}" Content="Create a desktop shortcut" Padding="0,4" />
+                                </Grid>
+                            </Border>
+                        </Grid>
                     </StackPanel>
                 </Grid>
 
+                <Border Grid.Row="2" Style="{StaticResource GlassPanelBacking}" Margin="14,-6,14,12" />
                 <Border Grid.Row="2" Style="{StaticResource GlassPanel}" Background="{StaticResource FooterGlass}"
                         Margin="20,0,20,18" Padding="14,11">
                     <Grid>

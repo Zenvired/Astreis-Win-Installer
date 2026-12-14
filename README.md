@@ -6,7 +6,7 @@ Astreis is a native Windows 11 desktop utility for live hardware monitoring and 
 
 ## Install the beta
 
-Download [Astreis-Setup.exe](https://github.com/Zenvired/Astreis-Win-Installer/releases/download/v0.1.0-beta.2/Astreis-Setup.exe). Open it and select **Install Astreis** or **Update Astreis**. Windows asks for administrator access when setup installs to Program Files. The beta setup is unsigned.
+Download [Astreis-Setup.exe](https://github.com/Zenvired/Astreis-Win-Installer/releases/download/v0.1.0-beta.3/Astreis-Setup.exe). Open it and select **Install Astreis** or **Update Astreis**. Close Astreis before updating. Setup replaces the existing installation in place and keeps your settings. Windows asks for administrator access when setup installs to Program Files. The beta setup is unsigned.
 
 Setup includes the app and its runtime. It creates a Start menu shortcut, and a desktop shortcut if selected. Use **Settings → Apps → Installed apps → Astreis → Uninstall** to open the Astreis removal window. Removing Astreis keeps user settings and saved reports.
 
@@ -23,7 +23,7 @@ The setup window verifies the hash of its embedded installation package before a
 On Windows, install the .NET 10 SDK and [Inno Setup 6](https://jrsoftware.org/inno-setup/downloads). Provide a self-contained Astreis application publish directory for `win-x64` and the matching version:
 
 ```powershell
-.\Build-Installer.ps1 -AppPublishDir C:\path\to\app-publish -InnoCompiler C:\path\to\ISCC.exe -Version 0.1.0-beta.2
+.\Build-Installer.ps1 -AppPublishDir C:\path\to\app-publish -InnoCompiler C:\path\to\ISCC.exe -Version 0.1.0-beta.3
 ```
 
 The output goes to `artifacts/release`. Setup checks that the application starts with its compiled WinUI resources before bundling it. The installer assets include Nunito, distributed under the [SIL Open Font License](Setup/Assets/Nunito-OFL.txt).

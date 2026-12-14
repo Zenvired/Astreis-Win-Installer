@@ -20,6 +20,8 @@ public partial class App : Application {
 
         var window = new MainWindow();
         if (args.Args is ["--render-preview", var path]) {
+            window.StartSolarMotion();
+            await Task.Delay(750);
             WritePreview(window.PreviewRoot, new Size(window.Width, window.Height), path);
             Shutdown(0);
             return;
